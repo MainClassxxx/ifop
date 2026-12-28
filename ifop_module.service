@@ -1,0 +1,24 @@
+[Unit]
+Description=ifop_module Passenger Flow Controller (RV1126B)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 以下路径由 scripts/deploy-service.sh 按实际安装目录生成；手工安装时请修改。
+WorkingDirectory=/opt/ifop_module
+ExecStartPre=-/opt/ifop_module/scripts/can-init.sh can0
+ExecStart=/opt/ifop_module/ifop_module-run.sh
+Restart=on-failure
+RestartSec=5
+User=root
+
+Environment=QT_QPA_PLATFORM=offscreen
+Environment=QT_XCB_GL_INTEGRATION=none
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ifop_module
+
+[Install]
+WantedBy=multi-user.target

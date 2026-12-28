@@ -1,0 +1,45 @@
+# qmake / Qt build artifacts
+Makefile*
+*.o
+*.obj
+moc_*.cpp
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+*.pro.user
+*.pro.user.*
+.qmake.stash
+
+# Shadow build output
+build/
+build-verify/
+
+# Editor / agent backups
+.codex_backups/
+
+# Unused vendored trees (not in .pro)
+Crow-master/
+person_tracker/
+rknn_yolov5_demo_Linux/
+
+# Legacy deploy / resources (use model/ + param/ at app root)
+resources/
+deploy/
+third_party/
+
+# Large runtime binaries (copied at build via QMAKE_POST_LINK)
+od_pp/od_pp
+tools/od_pp
+*.rknn
+*.onnx
+
+# Root-level build output
+/ifop_module
+
+# Python
+.venv-rknn/
+__pycache__/
+*.pyc
+
+# PyTorch training weights (runtime uses .rknn)
+best.pt

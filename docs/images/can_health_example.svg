@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img">
+  <rect width="920" height="300" fill="#f7fafc"/>
+  <text x="28" y="32" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#1a365d">样例：全部正常时的一帧</text>
+  <rect x="28" y="52" width="864" height="44" rx="8" fill="#1a365d"/>
+  <text x="460" y="80" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" fill="#ffffff">candump  can0  18F72487  [8]  FF 00 2A 58 02 00 00 00</text>
+  <g font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12">
+    <rect x="28" y="116" width="200" height="72" rx="8" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="44" y="140" fill="#718096">Byte0 = 0xFF</text>
+    <text x="44" y="160" font-weight="700" fill="#1a365d">8 个标志位全 1</text>
+    <text x="44" y="178" fill="#276749">ALL_OK = 1</text>
+    <rect x="240" y="116" width="200" height="72" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="256" y="140" fill="#718096">Byte1 = 0x00</text>
+    <text x="256" y="160" font-weight="700" fill="#1a365d">预留</text>
+    <text x="256" y="178" fill="#4a5568">第一期恒 0</text>
+    <rect x="452" y="116" width="200" height="72" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="468" y="140" fill="#718096">Byte2 = 0x2A</text>
+    <text x="468" y="160" font-weight="700" fill="#1a365d">SEQ = 42</text>
+    <text x="468" y="178" fill="#4a5568">下一秒应为 43</text>
+    <rect x="664" y="116" width="228" height="72" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="680" y="140" fill="#718096">Byte3-4 = 0x58 0x02</text>
+    <text x="680" y="160" font-weight="700" fill="#1a365d">UPTIME = 600 s</text>
+    <text x="680" y="178" fill="#4a5568">小端：0x0258 = 10 分钟</text>
+  </g>
+  <rect x="28" y="204" width="864" height="72" rx="8" fill="#f0fff4" stroke="#276749"/>
+  <text x="44" y="232" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#276749">Byte5 = 0x00 → FAULT 无故障</text>
+  <text x="44" y="256" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#22543d">对端结论：程序在跑，CAN TX/RX 与链路正常，485 已打开，前后摄像头均已打开。</text>
+</svg>

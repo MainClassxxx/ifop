@@ -1,0 +1,24 @@
+# 检测框与计数线（Web/桌面调节后自动保存）
+# in_dir: down=箭头朝下为上车(IN)，up=箭头朝上为上车
+count_geometry:
+  ref_width: 1280
+  ref_height: 720
+  region_pen_width: 3
+  front:
+    line_slot: 3
+    in_dir: down
+    region:
+      x: 265
+      y: 225
+      w: 750
+      h: 270
+  rear:
+    line_slot: 3
+    in_dir: down
+    region:
+      x: 265
+      y: 220
+      w: 750
+      h: 280
+  count_lines:
+    pen_width: 2

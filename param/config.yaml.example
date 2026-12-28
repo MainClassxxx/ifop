@@ -1,0 +1,46 @@
+# ifop_module 运行配置（param/config.yaml）
+# 模型目录 model/；检测框/检测线见 count_geometry.yaml
+# APP_CONFIG=/path/to/config.yaml 可指定其它文件
+
+general:
+  data_retention_days: 3
+
+device:
+  # 必须与实车 UART 一致：先 cat /dev/ttyS* 确认有站报数据的节点（本车常见 ttyS6）
+  rs485_device: ttyS6
+  can_interface: can0
+  camera_front: video11
+  camera_rear: video14
+
+rs485:
+  # 默认拓华 19200/tuohua；未锁定时自动探测。锁定后写 baud_locked:true，重启不再改
+  baud_rate: 19200
+  baud_locked: false
+  protocol: tuohua
+
+capture:
+  fps: 15
+  rear_camera_start_delay_ms: 2000
+
+tbox:
+  max_gap_ms: 5000
+
+trip:
+  terminal_next_stop_timeout_ms: 300000
+
+inference:
+  conf_threshold: 0.25
+  frame_skip: 1
+  warmup_ms: 800
+  front_model: head_int8_front.rknn
+  rear_model: head_int8_rear.rknn
+
+web:
+  port: 8081
+  status_broadcast_interval_ms: 200
+
+logging:
+  # false 关闭对应通道（Web 面板与 data/logs 落盘）；改后需重启
+  can: true
+  rs485: true
+  app: true

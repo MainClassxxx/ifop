@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img">
+  <rect width="920" height="420" fill="#f7fafc"/>
+  <text x="28" y="32" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#1a365d">运行状态怎么汇到 CAN 上</text>
+  <text x="28" y="54" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4a5568">各线程只写自己的原子标志，CAN TX 线程每秒读一次并发送 18F72487（不受 T-Box 时间门控）</text>
+  <g font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" text-anchor="middle">
+    <rect x="28" y="80" width="150" height="56" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="103" y="104" fill="#1a365d" font-weight="600">前摄 / 后摄</text>
+    <text x="103" y="122" fill="#4a5568">VideoCapture 打开</text>
+    <rect x="198" y="80" width="150" height="56" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="273" y="104" fill="#1a365d" font-weight="600">RS485</text>
+    <text x="273" y="122" fill="#4a5568">串口 isOpen()</text>
+    <rect x="368" y="80" width="150" height="56" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="443" y="104" fill="#1a365d" font-weight="600">CAN RX / TX</text>
+    <text x="443" y="122" fill="#4a5568">socket 已连接</text>
+    <rect x="538" y="80" width="150" height="56" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="613" y="104" fill="#1a365d" font-weight="600">can0 链路</text>
+    <text x="613" y="122" fill="#4a5568">oper UP @ 250k</text>
+    <rect x="708" y="80" width="184" height="56" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="800" y="104" fill="#1a365d" font-weight="600">进程事件循环</text>
+    <text x="800" y="122" fill="#4a5568">TX 定时器还能跑</text>
+  </g>
+  <line x1="103" y1="136" x2="460" y2="176" stroke="#2b6cb0" stroke-width="1.2"/>
+  <line x1="273" y1="136" x2="460" y2="176" stroke="#2b6cb0" stroke-width="1.2"/>
+  <line x1="443" y1="136" x2="460" y2="176" stroke="#2b6cb0" stroke-width="1.2"/>
+  <line x1="613" y1="136" x2="460" y2="176" stroke="#2b6cb0" stroke-width="1.2"/>
+  <line x1="800" y1="136" x2="460" y2="176" stroke="#2b6cb0" stroke-width="1.2"/>
+  <rect x="300" y="176" width="320" height="64" rx="8" fill="#2b6cb0"/>
+  <text x="460" y="204" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#ffffff">SystemHealth 原子快照</text>
+  <text x="460" y="224" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#ebf8ff">无互斥锁 · 各线程只写自己的 bit</text>
+  <line x1="460" y1="240" x2="460" y2="276" stroke="#2b6cb0" stroke-width="1.5"/>
+  <rect x="270" y="276" width="380" height="56" rx="8" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="460" y="300" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#1a365d">CanTxWorker 1 Hz 定时器</text>
+  <text x="460" y="318" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4a5568">TX socket 打开后启动 · 单帧发送 · 不连发</text>
+  <line x1="460" y1="332" x2="460" y2="362" stroke="#2b6cb0" stroke-width="1.5"/>
+  <rect x="250" y="362" width="420" height="40" rx="8" fill="#1a365d"/>
+  <text x="460" y="387" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#ffffff">扩展帧 0x18F72487  →  CAN 总线 / T-Box</text>
+</svg>

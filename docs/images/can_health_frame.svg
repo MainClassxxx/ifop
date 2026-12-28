@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img">
+  <rect width="920" height="430" fill="#f7fafc"/>
+  <text x="28" y="32" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#1a365d">0x18F72487 载荷（经典 CAN，DLC=8）</text>
+  <text x="28" y="54" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4a5568">扩展帧 · 源地址 0x87 · 周期 1 s · Byte0 为 LSB=bit0</text>
+  <g font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <rect x="28" y="76" width="108" height="72" rx="6" fill="#2b6cb0"/>
+    <text x="82" y="102" font-size="11" fill="#bee3f8">Byte0</text>
+    <text x="82" y="124" font-size="13" font-weight="700" fill="#ffffff">设备标志</text>
+    <rect x="144" y="76" width="108" height="72" rx="6" fill="#edf2f7" stroke="#a0aec0"/>
+    <text x="198" y="102" font-size="11" fill="#718096">Byte1</text>
+    <text x="198" y="124" font-size="13" font-weight="700" fill="#4a5568">预留 = 0</text>
+    <rect x="260" y="76" width="108" height="72" rx="6" fill="#2c7a7b"/>
+    <text x="314" y="102" font-size="11" fill="#b2f5ea">Byte2</text>
+    <text x="314" y="124" font-size="13" font-weight="700" fill="#ffffff">SEQ 0-255</text>
+    <rect x="376" y="76" width="168" height="72" rx="6" fill="#2c7a7b"/>
+    <text x="460" y="102" font-size="11" fill="#b2f5ea">Byte3-4 小端</text>
+    <text x="460" y="124" font-size="13" font-weight="700" fill="#ffffff">运行秒数 UPTIME</text>
+    <rect x="552" y="76" width="108" height="72" rx="6" fill="#c05621"/>
+    <text x="606" y="102" font-size="11" fill="#feebc8">Byte5</text>
+    <text x="606" y="124" font-size="13" font-weight="700" fill="#ffffff">FAULT 码</text>
+    <rect x="668" y="76" width="224" height="72" rx="6" fill="#edf2f7" stroke="#a0aec0"/>
+    <text x="780" y="102" font-size="11" fill="#718096">Byte6-7</text>
+    <text x="780" y="124" font-size="13" font-weight="700" fill="#4a5568">预留 = 0</text>
+  </g>
+  <text x="28" y="178" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#1a365d">Byte0 各位（1 = 正常 / 已打开）</text>
+  <g font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="11" text-anchor="middle">
+    <rect x="28" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="82" y="214" fill="#718096">bit0</text>
+    <text x="82" y="234" font-weight="700" fill="#1a365d">CAN TX</text>
+    <text x="82" y="250" fill="#4a5568">socket 开</text>
+    <rect x="140" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="194" y="214" fill="#718096">bit1</text>
+    <text x="194" y="234" font-weight="700" fill="#1a365d">CAN RX</text>
+    <text x="194" y="250" fill="#4a5568">socket 开</text>
+    <rect x="252" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="306" y="214" fill="#718096">bit2</text>
+    <text x="306" y="234" font-weight="700" fill="#1a365d">链路 UP</text>
+    <text x="306" y="250" fill="#4a5568">can0 oper</text>
+    <rect x="364" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="418" y="214" fill="#718096">bit3</text>
+    <text x="418" y="234" font-weight="700" fill="#1a365d">RS485</text>
+    <text x="418" y="250" fill="#4a5568">串口打开</text>
+    <rect x="476" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="530" y="214" fill="#718096">bit4</text>
+    <text x="530" y="234" font-weight="700" fill="#1a365d">前摄</text>
+    <text x="530" y="250" fill="#4a5568">已打开</text>
+    <rect x="588" y="192" width="108" height="70" rx="6" fill="#ffffff" stroke="#2b6cb0"/>
+    <text x="642" y="214" fill="#718096">bit5</text>
+    <text x="642" y="234" font-weight="700" fill="#1a365d">后摄</text>
+    <text x="642" y="250" fill="#4a5568">已打开</text>
+    <rect x="700" y="192" width="90" height="70" rx="6" fill="#c6f6d5" stroke="#276749"/>
+    <text x="745" y="214" fill="#276749">bit6</text>
+    <text x="745" y="234" font-weight="700" fill="#1a365d">APP</text>
+    <text x="745" y="250" fill="#276749">恒为 1</text>
+    <rect x="794" y="192" width="98" height="70" rx="6" fill="#fefcbf" stroke="#975a16"/>
+    <text x="843" y="214" fill="#975a16">bit7</text>
+    <text x="843" y="234" font-weight="700" fill="#1a365d">ALL_OK</text>
+    <text x="843" y="250" fill="#975a16">合成位</text>
+  </g>
+  <text x="28" y="292" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#1a365d">ALL_OK = TX AND 链路 AND 485 AND 前摄 AND 后摄（RX 不参与合成，单独占 bit1）</text>
+  <g font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="12">
+    <rect x="28" y="310" width="864" height="96" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="44" y="334" font-weight="700" fill="#1a365d">FAULT（Byte5，只报当前最严重一项）</text>
+    <text x="44" y="356" fill="#4a5568">0 无故障    1 CAN TX 未开或链路 DOWN    2 RS485 未打开    3 前摄未打开</text>
+    <text x="44" y="376" fill="#4a5568">4 后摄未打开    5 仅 CAN RX 未打开（TX 正常）    其它值预留</text>
+    <text x="44" y="396" fill="#718096">优先级：CAN 链路/TX → 485 → 前摄 → 后摄 → 仅 RX</text>
+  </g>
+</svg>

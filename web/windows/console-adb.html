@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>车载客流远程控制台 (ADB)</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#111827;--line:#1f2937;--muted:#94a3b8;--text:#e5edf8;--blue:#2563eb;--pad:clamp(10px,2.5vw,20px);--radius:10px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(13px,1.6vw,16px);line-height:1.45}
+.wrap{width:100%;max-width:min(1400px,100%);margin:0 auto;padding:var(--pad);padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right));padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
+.top,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);margin-bottom:clamp(10px,2vw,16px)}
+h1{margin:0;font-size:clamp(18px,4vw,26px)}.section-title{margin:0 0 12px;font-size:clamp(16px,3vw,20px);font-weight:700}
+.sub{color:var(--muted);font-size:clamp(12px,2.5vw,14px);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:clamp(8px,2vw,12px)}
+.card{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:clamp(10px,2vw,14px);min-width:0}
+.label{color:var(--muted);font-size:clamp(11px,2vw,12px)}.value{font-size:clamp(18px,4.5vw,26px);font-weight:800;margin-top:6px;word-break:break-word}
+.value.compact{font-size:clamp(13px,3vw,16px);font-weight:700}.ok{color:#86efac}.bad{color:#fca5a5}.warn-text{color:#fbbf24}
+.turn-on{color:#86efac;font-weight:800}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:clamp(8px,2vw,10px) clamp(12px,3vw,16px);font-weight:700;cursor:pointer;min-height:40px}
+button.secondary{background:#1f2937;border:1px solid #334155}
+.logs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(8px,2vw,12px)}
+pre{height:clamp(160px,32vh,360px);overflow:auto;margin:0;padding:10px;background:#050a14;border:1px solid var(--line);border-radius:8px;color:#cbd5e1;font-size:clamp(11px,2vw,12px);white-space:pre-wrap;word-break:break-word}
+.download-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.download-row select{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:min(100%,180px)}
+.download-note,.warn{color:var(--muted);font-size:clamp(11px,2vw,13px);margin-top:8px}.warn{color:#fbbf24;font-weight:700}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(10px,2vw,14px)}
+.video-card{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:clamp(8px,2vw,12px)}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;cursor:pointer}
+.video-frame::after{content:'点击放大';position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#e5edf8;font-size:11px;pointer-events:none}
+.video-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.video-meta{margin-top:8px;font-size:clamp(12px,2.5vw,14px);color:var(--muted)}
+.video-focus-shell{display:none;position:fixed;inset:0;z-index:2000;background:var(--bg);flex-direction:column;padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
+body.video-focused{overflow:hidden}
+body.video-focused .video-focus-shell{display:flex}
+.video-focus-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-shrink:0}
+.video-focus-top h2{margin:0;font-size:clamp(18px,3vw,24px)}
+.video-focus-frame{flex:1;min-height:0;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;touch-action:none}
+.video-focus-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.video-focus-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;flex-shrink:0}
+.geo-line-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.geo-line-btns{display:flex;flex-wrap:wrap;gap:6px}
+.geo-line-btns button{min-height:36px;padding:6px 10px;font-size:12px;background:#1e293b;border:1px solid #475569}
+.geo-line-btns button.active{background:var(--blue);border-color:var(--blue)}
+.geo-in-dir-btn{min-height:36px;padding:6px 12px;font-size:12px;background:#166534;border:1px solid #22c55e;color:#dcfce7}
+.geo-save-hint{color:var(--muted);font-size:12px}
+.geo-save-hint.ok{color:#86efac}
+.geo-save-hint.bad{color:#fca5a5}
+.geo-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.geo-overlay.active{pointer-events:auto}
+.geo-stage{position:absolute;overflow:visible}
+.geo-guides{position:absolute;inset:0;pointer-events:none}
+.geo-guide{position:absolute;height:0;border-top:1px dashed rgba(255,255,255,.22)}
+.geo-guide.active{border-top:2px solid #f00}
+.geo-box{position:absolute;border:2px solid #ffa500;box-sizing:border-box;cursor:move;touch-action:none;overflow:visible}
+.geo-handle{position:absolute;width:14px;height:14px;background:#ffa500;border:2px solid #fff;border-radius:3px;box-sizing:border-box}
+.geo-handle.geo-nw{left:-7px;top:-7px;cursor:nwse-resize}
+.geo-handle.geo-ne{right:-7px;top:-7px;cursor:nesw-resize}
+.geo-handle.geo-sw{left:-7px;bottom:-7px;cursor:nesw-resize}
+.geo-handle.geo-se{right:-7px;bottom:-7px;cursor:nwse-resize}
+.geo-in-arrow{position:absolute;left:auto;right:0;top:50%;transform:translate(110%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#22c55e;font-weight:700;font-size:13px;text-shadow:0 1px 3px #000;line-height:1;z-index:6;letter-spacing:.04em}
+.geo-in-arrow .geo-in-chevron{font-size:22px;line-height:1;transition:transform .2s}
+.geo-in-arrow.up .geo-in-chevron{transform:rotate(180deg)}
+.geo-in-arrow.inside{transform:translate(-110%,-50%)}
+.geo-line-active{position:absolute;height:0;border-top:3px solid #f00;pointer-events:none;box-sizing:border-box}
+.video-focus-meta{margin-top:8px;color:var(--muted);font-size:clamp(13px,2.5vw,15px);flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="videoFocusShell" class="video-focus-shell" aria-hidden="true">
+<div class="video-focus-top">
+<h2 id="videoFocusTitle">视频</h2>
+<div class="btns" style="margin:0"><button type="button" class="secondary" id="geoToggleBtn">调节检测框</button><button type="button" class="secondary" onclick="exitVideoFocus()">返回双路</button></div>
+</div>
+<div class="video-focus-frame" id="videoFocusFrame">
+<img id="videoFocusImg" alt="放大视频">
+<div id="geoOverlay" class="geo-overlay" hidden>
+<div id="geoStage" class="geo-stage">
+<div class="geo-guides" id="geoGuides"></div>
+<div class="geo-box" id="geoBox" hidden>
+<div class="geo-handle geo-nw" data-h="nw"></div>
+<div class="geo-handle geo-ne" data-h="ne"></div>
+<div class="geo-handle geo-sw" data-h="sw"></div>
+<div class="geo-handle geo-se" data-h="se"></div>
+<div class="geo-in-arrow" id="geoInArrow"><span class="geo-in-label">IN</span><span class="geo-in-chevron">▼</span></div>
+</div>
+<div class="geo-line-active" id="geoActiveLine" hidden></div>
+</div>
+</div>
+</div>
+<div class="video-focus-toolbar">
+<div id="geoLinePicker" class="geo-line-picker" hidden>
+<span class="label">检测线（1=框顶 7=框底）</span>
+<div class="geo-line-btns" id="geoLineBtns"></div>
+<span class="label">上车方向</span>
+<button type="button" id="geoInDirBtn" class="geo-in-dir-btn">IN ↓ 上车</button>
+</div>
+<span id="geoSaveHint" class="geo-save-hint"></span>
+</div>
+<div class="video-focus-meta" id="videoFocusMeta">单路高清输出</div>
+</div>
+<div class="wrap">
+<div class="top"><h1>车载客流远程控制台</h1><div class="sub" id="wsHint">纯 WebSocket 连接 ws://&lt;开发板IP&gt;:8081 — 状态/日志/视频/下载</div><div class="btns"><button type="button" id="videoToggleBtn" onclick="toggleVideoStream()">开始接收视频</button></div></div>
+<div class="panel panel-video" id="videoPanel" style="display:none"><h2 class="section-title">实时视频（WebSocket JPEG）</h2>
+<div class="video-grid">
+<div class="video-card" id="frontVideoCard"><div class="label">前路摄像头 <span id="frontCamStatus" class="sub">未连接</span></div><div class="video-frame" id="frontVideoFrame" title="点击放大前路"><img id="frontVideo" alt="前路视频"></div><div class="video-meta">上车 <span id="frontUp">--</span> / 下车 <span id="frontDown">--</span></div></div>
+<div class="video-card" id="rearVideoCard"><div class="label">后路摄像头 <span id="rearCamStatus" class="sub">未连接</span></div><div class="video-frame" id="rearVideoFrame" title="点击放大后路"><img id="rearVideo" alt="后路视频"></div><div class="video-meta">上车 <span id="rearUp">--</span> / 下车 <span id="rearDown">--</span></div></div>
+</div><div class="btns"><button onclick="subscribeVideo(true,true)">双路</button><button class="secondary" onclick="subscribeVideo(true,false)">仅前路</button><button class="secondary" onclick="subscribeVideo(false,true)">仅后路</button></div><p class="download-note">点击画面全屏放大；点「调节检测框」可拖动橙色区域、选择 7 档检测线、翻转 IN 箭头（上车方向），自动保存至 param/count_geometry.yaml。</p></div>
+<div class="panel"><h2 class="section-title">RS485 站点协议（巴士通）</h2><div class="card"><div class="label">站点播报</div><div id="announcement" class="value compact">--</div><div class="sub" id="protocolHint">--</div></div></div>
+<div class="panel"><h2 class="section-title">CAN 整车状态</h2><div class="grid">
+<div class="card"><div class="label">车速 (TCO1)</div><div id="canSpeed" class="value compact">--</div><div class="sub" id="canSpeedHint">等待 CAN 车速</div></div>
+<div class="card"><div class="label">档位 (DISPLAY)</div><div id="canGear" class="value compact">--</div><div class="sub" id="canGearHint">等待 CAN 档位</div></div>
+<div class="card"><div class="label">转向灯 (IPK)</div><div id="canTurn" class="value compact">--</div><div class="sub" id="canTurnHint">左 / 右</div></div>
+<div class="card"><div class="label">车辆时钟 (T-Box)</div><div id="canTime" class="value compact">--</div><div class="sub" id="canTimeHint">等待 CAN 时间帧</div></div>
+<div class="card"><div class="label">CAN 发送门控</div><div id="tboxGate" class="value compact">--</div><div class="sub" id="tboxGateHint">收到 T-Box 时间即可发送</div></div>
+</div></div>
+<div class="panel"><div class="grid">
+<div class="card"><div class="label">站序</div><div id="station" class="value">--</div></div>
+<div class="card"><div class="label">方向</div><div id="direction" class="value">--</div></div>
+<div class="card"><div class="label">前门</div><div id="frontDoor" class="value">--</div></div>
+<div class="card"><div class="label">后门</div><div id="rearDoor" class="value">--</div></div>
+<div class="card"><div class="label">车内人数</div><div id="total" class="value">--</div></div>
+<div class="card"><div class="label">线路状态</div><div id="tripPhase" class="value compact">--</div></div>
+<div class="card"><div class="label">当前趟次</div><div id="tripFolder" class="value compact">--</div></div>
+<div class="card"><div class="label">播报状态</div><div id="state" class="value compact">--</div></div>
+<div class="card"><div class="label">网页同步</div><div id="serverTime" class="value compact">--</div><div class="sub" id="serverTimeHint">服务端 ISO 时间</div></div>
+</div><div class="btns"><button onclick="control('refresh')">手动同步</button><button class="secondary" onclick="control('clear_logs')">清空网页日志</button></div><p id="hint" class="warn"></p></div>
+<div class="panel"><h2 class="section-title">数据下载</h2><div class="download-row"><span class="label">日期筛选</span><select id="dlDate"></select></div><div class="btns"><button class="secondary" onclick="downloadData('app')">运行日志</button><button class="secondary" onclick="downloadData('rs485')">RS485 日志</button><button class="secondary" onclick="downloadData('can')">CAN 日志</button><button onclick="downloadData('images')">行程截图 ZIP</button></div><p class="download-note">下载经 WebSocket 分片传输。默认保留 <span id="retentionDays">--</span> 天。</p></div>
+<div class="panel"><div class="logs"><div><div class="label">运行日志 (app)</div><pre id="app"></pre></div><div><div class="label">CAN 接收 (can_rx)</div><pre id="can_rx"></pre></div><div><div class="label">CAN 发送 (can_tx)</div><pre id="can_tx"></pre></div><div><div class="label">RS485 接收 (rs485_rx)</div><pre id="rs485_rx"></pre></div></div></div>
+</div><script>
+const DEFAULT_WS_PORT=8081;
+const DEFAULT_BOARD_HOST='127.0.0.1';
+let ws=null,wsRetryTimer=null,downloadChunks=[],downloadMeta=null;
+let serverVideoCapable=true;
+let videoReceiving=false;
+let videoStreamMode={front:true,rear:true};
+let videoFocusRole=null;
+let geoCalibrate=false;
+let geoDirty=false;
+let geoSavePending=false;
+let geoSaveTimer=null;
+let geoSaveAckTimer=null;
+let geoProbeTimer=null;
+let geoApiSupported=null;
+let canClockBase=null;
+let canClockSyncMs=0;
+let lastServerTime='';
+let canClockTimer=null;let logPollTimer=null;
+let geoDrag=null;
+const geo={refWidth:1280,refHeight:720,frontRegion:{x:265,y:225,w:750,h:270},rearRegion:{x:265,y:220,w:750,h:280},frontLineSlot:3,rearLineSlot:3,frontInDown:true,rearInDown:true,configPath:''};
+function setGeoHint(text,kind){const hint=document.getElementById('geoSaveHint');if(!hint)return;hint.textContent=text||'';hint.className='geo-save-hint'+(kind==='ok'?' ok':(kind==='error'?' bad':''));}
+function cloneRegion(r){return{x:r.x,y:r.y,w:r.w,h:r.h};}
+function currentGeoRegion(){return cloneRegion(videoFocusRole===0?geo.frontRegion:geo.rearRegion);}
+function setCurrentGeoRegion(r){if(videoFocusRole===0)geo.frontRegion=cloneRegion(r);else geo.rearRegion=cloneRegion(r);geoDirty=true;}
+function currentLineSlot(){return videoFocusRole===0?geo.frontLineSlot:geo.rearLineSlot;}
+function setCurrentLineSlot(s){const v=Math.max(0,Math.min(6,s|0));if(videoFocusRole===0)geo.frontLineSlot=v;else geo.rearLineSlot=v;geoDirty=true;return v;}
+function currentInDown(){return videoFocusRole===0?geo.frontInDown:geo.rearInDown;}
+function setCurrentInDown(v){if(videoFocusRole===0)geo.frontInDown=!!v;else geo.rearInDown=!!v;geoDirty=true;}
+function parseInDown(dir,flag,fallback){if(flag!=null)return!!flag;if(dir==null)return fallback;return String(dir).toLowerCase()!=='up';}
+function lineRefY(region,slot){return region.y+Math.round(region.h*slot/6);}
+function applyCountGeometry(g){if(!g)return;geo.refWidth=g.refWidth||1280;geo.refHeight=g.refHeight||720;if(g.frontRegion)geo.frontRegion=g.frontRegion;if(g.rearRegion)geo.rearRegion=g.rearRegion;if(g.frontLineSlot!=null)geo.frontLineSlot=g.frontLineSlot;if(g.rearLineSlot!=null)geo.rearLineSlot=g.rearLineSlot;geo.frontInDown=parseInDown(g.frontInDir,g.frontInDown,geo.frontInDown);geo.rearInDown=parseInDown(g.rearInDir,g.rearInDown,geo.rearInDown);if(g.configPath)geo.configPath=g.configPath;if(geoCalibrate)layoutGeoOverlay();updateGeoLineButtons();updateGeoInDirButton();}
+function requestCountGeometry(){wsSend({type:'count_geometry',action:'get'});}
+function probeGeoApi(){clearTimeout(geoProbeTimer);geoProbeTimer=setTimeout(()=>{if(geoApiSupported===null){geoApiSupported=false;setGeoHint('板端未响应几何配置，请更新程序并刷新页面','error');}},3000);requestCountGeometry();}
+function queueGeoSave(){clearTimeout(geoSaveTimer);geoSaveTimer=setTimeout(saveGeoToServer,350);}
+function flushGeoSave(){clearTimeout(geoSaveTimer);saveGeoToServer();}
+function saveGeoToServer(){if(videoFocusRole===null)return;clearTimeout(geoSaveAckTimer);geoSaveAckTimer=setTimeout(()=>{if(geoSavePending)setGeoHint('保存超时：板端未响应 count_geometry，请确认程序已更新','error');geoSavePending=false;},3000);const payload={type:'count_geometry',action:'set',role:videoFocusRole,region:currentGeoRegion(),lineSlot:currentLineSlot(),inDir:currentInDown()?'down':'up',inDown:currentInDown()};if(!wsSend(payload)){clearTimeout(geoSaveAckTimer);geoSavePending=false;setGeoHint('WebSocket 未连接','error');return;}geoSavePending=true;setGeoHint('保存中…');}
+function onCountGeometryMessage(m){clearTimeout(geoSaveAckTimer);clearTimeout(geoProbeTimer);if(m.ok!==false)geoApiSupported=true;const action=m.action||(geoSavePending?'set':'get');if(action==='get'){if(!geoCalibrate&&!geoDirty)applyCountGeometry(m);return;}if(action==='set'){geoSavePending=false;if(m.ok){geoDirty=false;applyCountGeometry(m);setGeoHint('已保存'+(m.configPath?(' · '+m.configPath):''),'ok');}else{setGeoHint(m.error||'保存失败','error');}}}
+function videoDisplayRect(container){const refW=geo.refWidth,refH=geo.refHeight;const cw=container.clientWidth,ch=container.clientHeight;const scale=Math.min(cw/refW,ch/refH);const dw=refW*scale,dh=refH*scale;return{scale,offsetX:(cw-dw)/2,offsetY:(ch-dh)/2,dw,dh};}
+function clientToRef(container,clientX,clientY){const rect=container.getBoundingClientRect();const vd=videoDisplayRect(container);const lx=clientX-rect.left-vd.offsetX;const ly=clientY-rect.top-vd.offsetY;return{x:Math.round(lx/vd.scale),y:Math.round(ly/vd.scale)};}
+function clampRegion(r){const min=40;r.w=Math.max(min,Math.min(r.w,geo.refWidth));r.h=Math.max(min,Math.min(r.h,geo.refHeight));r.x=Math.max(0,Math.min(r.x,geo.refWidth-r.w));r.y=Math.max(0,Math.min(r.y,geo.refHeight-r.h));return r;}
+function applyLineHoriz(el,bx,bw){if(!el)return;el.style.left=bx+'px';el.style.width=bw+'px';el.style.right='auto';}
+function layoutGeoOverlay(){const frame=document.getElementById('videoFocusFrame');const stage=document.getElementById('geoStage');const box=document.getElementById('geoBox');const activeLine=document.getElementById('geoActiveLine');const guides=document.getElementById('geoGuides');if(!frame||!stage||!geoCalibrate||videoFocusRole===null)return;const vd=videoDisplayRect(frame);stage.style.left=vd.offsetX+'px';stage.style.top=vd.offsetY+'px';stage.style.width=vd.dw+'px';stage.style.height=vd.dh+'px';const region=currentGeoRegion();const slot=currentLineSlot();const sx=vd.scale;const bx=region.x*sx,bw=region.w*sx;if(box){box.hidden=false;box.style.left=bx+'px';box.style.top=(region.y*sx)+'px';box.style.width=bw+'px';box.style.height=(region.h*sx)+'px';}if(activeLine){activeLine.hidden=false;activeLine.style.top=(lineRefY(region,slot)*sx)+'px';applyLineHoriz(activeLine,bx,bw);}if(guides){guides.innerHTML='';for(let i=0;i<7;i++){const g=document.createElement('div');g.className='geo-guide'+(i===slot?' active':'');g.style.top=(lineRefY(region,i)*sx)+'px';applyLineHoriz(g,bx,bw);guides.appendChild(g);}}updateGeoLineButtons();updateGeoInDirButton();}
+function updateGeoLineButtons(){const slot=currentLineSlot();document.querySelectorAll('#geoLineBtns button').forEach((btn,i)=>{btn.classList.toggle('active',i===slot);});}
+function updateGeoInDirButton(){const down=currentInDown();const btn=document.getElementById('geoInDirBtn');if(btn)btn.textContent=down?'IN ↓ 上车':'IN ↑ 上车';const arrow=document.getElementById('geoInArrow');if(arrow){arrow.classList.toggle('up',!down);const r=currentGeoRegion();arrow.classList.toggle('inside',r.x+r.w>geo.refWidth-48);}}
+function setGeoLineSlot(slot){setCurrentLineSlot(slot);layoutGeoOverlay();queueGeoSave();}
+function toggleGeoInDir(){setCurrentInDown(!currentInDown());layoutGeoOverlay();queueGeoSave();}
+function setGeoLineSlot(slot){setCurrentLineSlot(slot);layoutGeoOverlay();queueGeoSave();}
+function finishGeoCalibrate(){flushGeoSave();geoCalibrate=false;geoDrag=null;const overlay=document.getElementById('geoOverlay');const picker=document.getElementById('geoLinePicker');const btn=document.getElementById('geoToggleBtn');if(overlay){overlay.hidden=true;overlay.classList.remove('active');}if(picker)picker.hidden=true;if(btn)btn.textContent='调节检测框';}
+function toggleGeoCalibrate(){if(geoCalibrate){finishGeoCalibrate();return;}geoCalibrate=true;geoDirty=false;requestCountGeometry();const overlay=document.getElementById('geoOverlay');const picker=document.getElementById('geoLinePicker');const btn=document.getElementById('geoToggleBtn');if(overlay){overlay.hidden=false;overlay.classList.add('active');}if(picker)picker.hidden=false;if(btn)btn.textContent='完成调节';setGeoHint('拖动橙框调整区域，1–7 选择检测线，点上车方向翻转 IN 箭头');layoutGeoOverlay();}
+function beginGeoDrag(mode,handle,ev){if(!geoCalibrate||videoFocusRole===null)return;ev.preventDefault();const frame=document.getElementById('videoFocusFrame');if(!frame)return;const pt=clientToRef(frame,ev.clientX,ev.clientY);geoDrag={mode,handle,startPt:pt,orig:currentGeoRegion()};document.addEventListener('pointermove',onGeoPointerMove);document.addEventListener('pointerup',endGeoDrag);}
+function onGeoPointerMove(ev){if(!geoDrag)return;const frame=document.getElementById('videoFocusFrame');if(!frame)return;const pt=clientToRef(frame,ev.clientX,ev.clientY);const dx=pt.x-geoDrag.startPt.x;const dy=pt.y-geoDrag.startPt.y;let r=cloneRegion(geoDrag.orig);if(geoDrag.mode==='move'){r.x=geoDrag.orig.x+dx;r.y=geoDrag.orig.y+dy;}else{const h=geoDrag.handle;if(h==='se'){r.w=geoDrag.orig.w+dx;r.h=geoDrag.orig.h+dy;}else if(h==='sw'){r.x=geoDrag.orig.x+dx;r.w=geoDrag.orig.w-dx;r.h=geoDrag.orig.h+dy;}else if(h==='ne'){r.y=geoDrag.orig.y+dy;r.w=geoDrag.orig.w+dx;r.h=geoDrag.orig.h-dy;}else if(h==='nw'){r.x=geoDrag.orig.x+dx;r.y=geoDrag.orig.y+dy;r.w=geoDrag.orig.w-dx;r.h=geoDrag.orig.h-dy;}}setCurrentGeoRegion(clampRegion(r));layoutGeoOverlay();queueGeoSave();}
+function endGeoDrag(){geoDrag=null;document.removeEventListener('pointermove',onGeoPointerMove);document.removeEventListener('pointerup',endGeoDrag);}
+function initGeoUi(){const btns=document.getElementById('geoLineBtns');if(btns&&!btns.childElementCount){for(let i=0;i<7;i++){const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.onclick=()=>setGeoLineSlot(i);btns.appendChild(b);}}const inDirBtn=document.getElementById('geoInDirBtn');if(inDirBtn)inDirBtn.addEventListener('click',toggleGeoInDir);const toggle=document.getElementById('geoToggleBtn');if(toggle)toggle.addEventListener('click',toggleGeoCalibrate);const box=document.getElementById('geoBox');if(box){box.addEventListener('pointerdown',ev=>{if(ev.target.classList.contains('geo-handle'))return;beginGeoDrag('move',null,ev);});box.querySelectorAll('.geo-handle').forEach(h=>{h.addEventListener('pointerdown',ev=>{ev.stopPropagation();beginGeoDrag('resize',h.dataset.h,ev);});});}window.addEventListener('resize',()=>{if(geoCalibrate)layoutGeoOverlay();});}
+function urlParams(){try{const s=new URL(location.href).search;if(s){const q=new URLSearchParams(s);if([...q.keys()].length)return q;}}catch(e){}const q=new URLSearchParams(location.search);if([...q.keys()].length)return q;return new URLSearchParams((location.hash||'').replace(/^#/,''));}
+function wsHost(){const q=urlParams();const h=q.get('host');if(h)return h;if(location.protocol==='http:'||location.protocol==='https:')return location.hostname||DEFAULT_BOARD_HOST;return DEFAULT_BOARD_HOST;}
+function wsPort(){const q=urlParams();const p=q.get('port');if(p)return parseInt(p,10);return DEFAULT_WS_PORT;}
+function setVideoPanelVisible(v){const p=document.getElementById('videoPanel');if(p)p.style.display=v?'':'none';}
+function updateVideoToggleBtn(){const btn=document.getElementById('videoToggleBtn');if(!btn)return;if(!serverVideoCapable){btn.disabled=true;btn.textContent='视频已禁用';btn.className='secondary';return;}btn.disabled=false;btn.textContent=videoReceiving?'停止接收视频':'开始接收视频';btn.className=videoReceiving?'secondary':'';}
+function clearVideoImages(){['frontVideo','rearVideo','videoFocusImg'].forEach(id=>{const img=document.getElementById(id);if(!img)return;if(img._u){URL.revokeObjectURL(img._u);img._u=null;}img.removeAttribute('src');});}
+function setCameraOnline(role,online){const id=role===0?'frontCamStatus':'rearCamStatus';const el=document.getElementById(id);if(el){el.textContent=online?'已连接':'未连接';el.className='sub'+(online?' ok':'');}if(!online){const img=document.getElementById(role===0?'frontVideo':'rearVideo');if(img){if(img._u){URL.revokeObjectURL(img._u);img._u=null;}img.removeAttribute('src');}if(videoFocusRole===role){const focusImg=document.getElementById('videoFocusImg');if(focusImg){if(focusImg._u){URL.revokeObjectURL(focusImg._u);focusImg._u=null;}focusImg.removeAttribute('src');}}}}
+function sendVideoUnsubscribe(){wsSend({type:'subscribe_video',front:false,rear:false});}
+function enableVideoStream(front,rear){if(!serverVideoCapable){hint.textContent='板端未就绪 Web 视频';return;}if(front===undefined)front=true;if(rear===undefined)rear=true;videoReceiving=true;videoStreamMode={front:!!front,rear:!!rear};setVideoPanelVisible(true);updateVideoToggleBtn();wsSend({type:'subscribe_video',front:videoStreamMode.front,rear:videoStreamMode.rear});}
+function disableVideoStream(){videoReceiving=false;videoFocusRole=null;geoCalibrate=false;geoDirty=false;geoSavePending=false;clearTimeout(geoSaveTimer);clearTimeout(geoSaveAckTimer);document.body.classList.remove('video-focused');const shell=document.getElementById('videoFocusShell');if(shell)shell.setAttribute('aria-hidden','true');const overlay=document.getElementById('geoOverlay');if(overlay){overlay.hidden=true;overlay.classList.remove('active');}const picker=document.getElementById('geoLinePicker');if(picker)picker.hidden=true;const btn=document.getElementById('geoToggleBtn');if(btn)btn.textContent='调节检测框';setGeoHint('');sendVideoUnsubscribe();clearVideoImages();setVideoPanelVisible(false);updateVideoToggleBtn();}
+function toggleVideoStream(){if(videoReceiving)disableVideoStream();else enableVideoStream(true,true);}
+function applyDownloadDates(d){const sel=document.getElementById('dlDate');if(!sel||!d)return;const dates=Array.isArray(d.dates)&&d.dates.length?d.dates:[d.today||new Date().toISOString().slice(0,10)];sel.innerHTML='';dates.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.appendChild(o);});if(d.retentionDays)retentionDays.textContent=d.retentionDays;}
+function pad2(n){return String(n).padStart(2,'0');}
+function formatDateTime(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());}
+function parseCanTimeText(text){if(!text)return null;const m=String(text).trim().match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);return Number.isNaN(d.getTime())?null:d;}
+function syncCanClockFromStatus(s){if(s&&s.canTimeKnown&&s.canTimeText){const d=parseCanTimeText(s.canTimeText);if(d){canClockBase=d;canClockSyncMs=Date.now();return true;}}canClockBase=null;return false;}
+function turnSignalLabel(s){if(!s)return '--';if(s.turnLeft&&s.turnRight)return '左+右';if(s.turnLeft)return '左转';if(s.turnRight)return '右转';return '关闭';}
+function tickCanClockDisplay(){const canTimeEl=document.getElementById('canTime');const canTimeHint=document.getElementById('canTimeHint');if(!canTimeEl)return;if(canClockBase){const now=new Date(canClockBase.getTime()+(Date.now()-canClockSyncMs));canTimeEl.textContent=formatDateTime(now);canTimeEl.className='value compact ok';if(canTimeHint)canTimeHint.textContent='CAN T-Box 同步 · 本地秒进';}else{canTimeEl.textContent='--';canTimeEl.className='value compact';if(canTimeHint)canTimeHint.textContent='等待 CAN 时间帧 (0x18FF0F0F)';}}
+function applyCanVehicleStatus(s){if(!s)return;const speedEl=document.getElementById('canSpeed'),speedHint=document.getElementById('canSpeedHint');const gearEl=document.getElementById('canGear'),gearHint=document.getElementById('canGearHint');const turnEl=document.getElementById('canTurn'),turnHint=document.getElementById('canTurnHint');const gateEl=document.getElementById('tboxGate'),gateHint=document.getElementById('tboxGateHint');if(speedEl){if(s.canSpeedKnown){speedEl.textContent=(+s.vehicleSpeedKmh).toFixed(1)+' km/h';speedEl.className='value compact ok';if(speedHint)speedHint.textContent='TCO1 0x0CFE6CEE';}else{speedEl.textContent='--';speedEl.className='value compact';if(speedHint)speedHint.textContent='等待 CAN 车速';}}if(gearEl){if(s.gearKnown&&s.gearText){gearEl.textContent=s.gearText+(s.gearRaw!=null?' (0x'+Number(s.gearRaw).toString(16).toUpperCase().padStart(2,'0')+')':'');gearEl.className='value compact ok';if(gearHint)gearHint.textContent='DISPLAY 0x181528EF';}else{gearEl.textContent='--';gearEl.className='value compact';if(gearHint)gearHint.textContent='等待 CAN 档位';}}if(turnEl){const turn=turnSignalLabel(s);turnEl.textContent=turn;turnEl.className='value compact'+(s.turnLeft||s.turnRight?' turn-on':'');if(turnHint)turnHint.textContent='左 '+(s.turnLeft?'开':'关')+' · 右 '+(s.turnRight?'开':'关');}if(gateEl){if(s.tboxTimeSendReady){gateEl.textContent='已就绪';gateEl.className='value compact ok';if(gateHint)gateHint.textContent='允许发送客流 / OD';}else{gateEl.textContent='等待';gateEl.className='value compact';if(gateHint)gateHint.textContent='等待 T-Box 时间帧';}}syncCanClockFromStatus(s);tickCanClockDisplay();}
+function startCanClockTimer(){if(canClockTimer)return;canClockTimer=setInterval(tickCanClockDisplay,1000);}
+function startLogPoll(){if(logPollTimer)return;logPollTimer=setInterval(()=>{if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'get_logs'});},400);}function stopLogPoll(){if(!logPollTimer)return;clearInterval(logPollTimer);logPollTimer=null;}
+function applyStatus(s){if(!s)return;station.textContent=s.stationKnown?s.station:'--';announcement.textContent=s.announcement||(s.stationKnown?s.stationName:'等待 RS485 站点播报');protocolHint.textContent='当前协议: '+(s.rs485Protocol||'巴士通 485');direction.textContent=s.direction;frontDoor.textContent=s.frontDoor;rearDoor.textContent=s.rearDoor;frontDoor.className='value '+(s.frontDoorOpen?'ok':'');rearDoor.className='value '+(s.rearDoorOpen?'ok':'');total.textContent=s.totalPassengers;const tp=document.getElementById('tripPhase'),tf=document.getElementById('tripFolder');if(tp){tp.textContent=s.tripPhaseText||'--';tp.className='value compact '+(s.tripPhase==='running'?'ok':(s.tripPhase==='terminal'?'bad':''));}if(tf){tf.textContent=s.tripFolder||'--';}const m={terminal:'终点站',arriving:'到站',next_stop:'下一站',origin:'起点站'};state.textContent=s.terminal?'终点站':(m[s.broadcastKind]||'运行中');if(s.time)lastServerTime=s.time;const serverTimeEl=document.getElementById('serverTime'),serverTimeHint=document.getElementById('serverTimeHint');if(serverTimeEl)serverTimeEl.textContent=lastServerTime||'--';if(serverTimeHint)serverTimeHint.textContent=canClockBase?'板端推送时间 · CAN 时钟见上方':'服务端 ISO 时间';applyCanVehicleStatus(s);if(typeof frontUp!=='undefined'){frontUp.textContent=s.frontUp??0;frontDown.textContent=s.frontDown??0;rearUp.textContent=s.rearUp??0;rearDown.textContent=s.rearDown??0;}updateVideoFocusMeta();}
+function logEl(id){return document.getElementById(id);}
+function fillLog(el,lines){if(!el)return;const t=(lines||[]).join('\n');if(el.textContent===t)return;el.textContent=t;el.scrollTop=el.scrollHeight;}
+function applyLogs(l){if(!l)return;fillLog(logEl('app'),l.app||[]);fillLog(logEl('can_rx')||logEl('can'),l.can_rx||l.can||[]);fillLog(logEl('can_tx'),l.can_tx||[]);fillLog(logEl('rs485_rx')||logEl('rs485'),l.rs485_rx||l.rs485||[]);}
+function appendLog(c,l){const id=c==='can'?'can_rx':(c==='rs485'?'rs485_rx':c);const b=logEl(id)||logEl(c==='can_rx'?'can':(c==='rs485_rx'?'rs485':c));if(!b)return;b.textContent+=(b.textContent?'\n':'')+l;b.scrollTop=b.scrollHeight;}
+function currentVideoSubscription(){if(videoFocusRole===0)return{front:true,rear:false};if(videoFocusRole===1)return{front:false,rear:true};return{front:true,rear:true};}
+function subscribeVideo(front,rear){if(!videoReceiving){enableVideoStream(front,rear);return;}videoStreamMode={front:!!front,rear:!!rear};videoFocusRole=null;geoCalibrate=false;geoDirty=false;geoSavePending=false;clearTimeout(geoSaveTimer);clearTimeout(geoSaveAckTimer);document.body.classList.remove('video-focused');const shell=document.getElementById('videoFocusShell');if(shell)shell.setAttribute('aria-hidden','true');const overlay=document.getElementById('geoOverlay');if(overlay){overlay.hidden=true;overlay.classList.remove('active');}const picker=document.getElementById('geoLinePicker');if(picker)picker.hidden=true;const btn=document.getElementById('geoToggleBtn');if(btn)btn.textContent='调节检测框';setGeoHint('');wsSend({type:'subscribe_video',front:videoStreamMode.front,rear:videoStreamMode.rear});}
+function applyCurrentVideoSubscription(){if(!videoReceiving){sendVideoUnsubscribe();return;}const s=currentVideoSubscription();wsSend({type:'subscribe_video',front:s.front,rear:s.rear});}
+function updateVideoFocusMeta(){const meta=document.getElementById('videoFocusMeta');if(!meta||videoFocusRole===null)return;if(videoFocusRole===0){meta.textContent='前路单路高清 · 640px · 上车 '+(frontUp?.textContent||'0')+' / 下车 '+(frontDown?.textContent||'0');}else{meta.textContent='后路单路高清 · 640px · 上车 '+(rearUp?.textContent||'0')+' / 下车 '+(rearDown?.textContent||'0');}}
+function enterVideoFocus(role){if(!videoReceiving){enableVideoStream(role===0,role===1);}videoFocusRole=role;document.body.classList.add('video-focused');const shell=document.getElementById('videoFocusShell');if(shell)shell.setAttribute('aria-hidden','false');const title=document.getElementById('videoFocusTitle');if(title)title.textContent=role===0?'前路摄像头（单路）':'后路摄像头（单路）';const srcId=role===0?'frontVideo':'rearVideo';const dst=document.getElementById('videoFocusImg');const src=document.getElementById(srcId);if(dst&&src&&src.src){if(dst._u&&dst._u!==src._u)URL.revokeObjectURL(dst._u);dst.src=src.src;dst._u=src._u;}applyCurrentVideoSubscription();updateVideoFocusMeta();requestCountGeometry();setTimeout(layoutGeoOverlay,50);}
+function exitVideoFocus(){subscribeVideo(true,true);}
+function paintVideoImg(img,bytes){if(!img||!bytes||!bytes.length)return;const copy=bytes.slice?bytes.slice():new Uint8Array(bytes);const blob=new Blob([copy],{type:'image/jpeg'});if(img._u)URL.revokeObjectURL(img._u);img._u=URL.createObjectURL(blob);img.src=img._u;}
+function showVideo(role,bytes){const id=role===0?'frontVideo':(role===1?'rearVideo':null);const img=id?document.getElementById(id):null;if(img)paintVideoImg(img,bytes);setCameraOnline(role,true);if(videoFocusRole===role){const focusImg=document.getElementById('videoFocusImg');if(focusImg)paintVideoImg(focusImg,bytes);if(geoCalibrate)setTimeout(layoutGeoOverlay,0);}}
+function handleBinaryMessage(buf){if(!videoReceiving)return;const b=new Uint8Array(buf);if(b.length<2)return;showVideo(b[0],b.subarray(1));}
+function b64(b){const bin=atob(b),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function onDownloadStart(m){downloadChunks=new Array(m.totalChunks||0);downloadMeta={filename:m.filename,contentType:m.contentType||'application/octet-stream'};hint.textContent='正在下载 '+(m.filename||'');}
+function onDownloadChunk(m){if(!downloadMeta)return;downloadChunks[m.index]=b64(m.data||'');}
+function onDownloadEnd(m){if(!m.ok){hint.textContent=m.error||'下载失败';downloadChunks=[];downloadMeta=null;return;}let n=0;for(const p of downloadChunks)if(p)n+=p.length;const out=new Uint8Array(n);let o=0;for(const p of downloadChunks){if(p){out.set(p,o);o+=p.length;}}const blob=new Blob([out],{type:downloadMeta.contentType});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=downloadMeta.filename||'download.bin';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);hint.textContent='下载完成';downloadChunks=[];downloadMeta=null;}
+function wsSend(o){if(!ws||ws.readyState!==WebSocket.OPEN){hint.textContent='WebSocket 未连接';return false}ws.send(JSON.stringify(o));return true;}
+function connectWs(){if(wsRetryTimer){clearTimeout(wsRetryTimer);wsRetryTimer=null;}const host=wsHost(),port=wsPort();ws=new WebSocket('ws://'+host+':'+port+'/');ws.binaryType='arraybuffer';ws.onopen=()=>{hint.textContent='WebSocket 已连接 ws://'+host+':'+port+'/';startLogPoll();if(videoReceiving)applyCurrentVideoSubscription();else sendVideoUnsubscribe();probeGeoApi();updateVideoToggleBtn();};ws.onmessage=(ev)=>{if(ev.data instanceof ArrayBuffer){handleBinaryMessage(ev.data);return;}if(typeof Blob!=='undefined'&&ev.data instanceof Blob){ev.data.arrayBuffer().then(handleBinaryMessage).catch(e=>console.error(e));return;}try{const m=JSON.parse(ev.data);if(m.type==='snapshot')applySnapshot(m);else if(m.type==='status'){applyStatus(m.status);if(m.logs)applyLogs(m.logs);}else if(m.type==='logs')applyLogs(m.logs);else if(m.type==='log_append')appendLog(m.channel,m.line);else if(m.type==='downloads')applyDownloadDates(m.downloads||m);else if(m.type==='camera_status')setCameraOnline(m.role|0,!!m.online);else if(m.type==='control_result'&&!m.ok)hint.textContent=m.error||'操作失败';else if(m.type==='count_geometry')onCountGeometryMessage(m);else if(m.type==='error')setGeoHint(m.error||'请求失败','error');else if(m.type==='download_start')onDownloadStart(m);else if(m.type==='download_chunk')onDownloadChunk(m);else if(m.type==='download_end')onDownloadEnd(m);}catch(e){console.error(e);}};ws.onclose=()=>{hint.textContent='WebSocket 断开，正在重连';stopLogPoll();geoApiSupported=null;wsRetryTimer=setTimeout(connectWs,2000);};ws.onerror=()=>{try{ws.close();}catch(e){}};}
+function control(a){wsSend({type:'control',action:a});}
+function downloadData(k){const d=dlDate.value;if(!d){hint.textContent='请选择日期';return}wsSend({type:'download',kind:k,date:d});}
+function applySnapshot(s){if(s.videoEnabled!==undefined){serverVideoCapable=!!s.videoEnabled;if(!serverVideoCapable&&videoReceiving)disableVideoStream();updateVideoToggleBtn();}if(s.status)applyStatus(s.status);if(s.logs)applyLogs(s.logs);if(s.downloads)applyDownloadDates(s.downloads);if(s.countGeometryApi>=1)geoApiSupported=true;if(s.countGeometry&&!geoCalibrate&&!geoDirty)applyCountGeometry(s.countGeometry);if(s.cameraFrontOnline!==undefined)setCameraOnline(0,!!s.cameraFrontOnline);if(s.cameraRearOnline!==undefined)setCameraOnline(1,!!s.cameraRearOnline);if(videoReceiving&&ws&&ws.readyState===WebSocket.OPEN)applyCurrentVideoSubscription();}
+document.getElementById('frontVideoFrame').addEventListener('click',()=>enterVideoFocus(0));
+document.getElementById('rearVideoFrame').addEventListener('click',()=>enterVideoFocus(1));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&videoFocusRole!==null){if(geoCalibrate)finishGeoCalibrate();else exitVideoFocus();}});
+initGeoUi();
+startCanClockTimer();
+connectWs();
+</script></body></html>
